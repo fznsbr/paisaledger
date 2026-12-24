@@ -3,17 +3,19 @@ import react from '@vitejs/plugin-react';
 import { copyFileSync, mkdirSync, existsSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 
-// Copy sql-wasm.wasm into public/ so Vite serves/bundles it offline with zero CDN dependency
+// Copy SQLite WASM binaries into public/ so Vite serves/bundles them offline with zero CDN dependency
 function copySqlWasm() {
   return {
     name: 'copy-sql-wasm',
     buildStart() {
-      const src = path.resolve(__dirname, 'node_modules/sql.js/dist/sql-wasm.wasm');
+      const distDir = path.resolve(__dirname, 'node_modules/sql.js/dist');
       const destDir = path.resolve(__dirname, 'public');
-      const dest = path.resolve(destDir, 'sql-wasm.wasm');
-      if (existsSync(src)) {
-        mkdirSync(destDir, { recursive: true });
-        copyFileSync(src, dest);
+      mkdirSync(destDir, { recursive: true });
+      for (const file of ['sql-wasm.wasm', 'sql-wasm-browser.wasm']) {
+        const src = path.resolve(distDir, file);
+        if (existsSync(src)) {
+          copyFileSync(src, path.resolve(destDir, file));
+        }
       }
     },
   };

@@ -417,7 +417,12 @@ let sqlPromise: Promise<SqlJsStatic> | null = null;
 function getSqlStatic(): Promise<SqlJsStatic> {
   if (!sqlPromise) {
     sqlPromise = initSqlJs({
-      locateFile: (file: string) => `./${file}`,
+      locateFile: (file: string) => {
+        if (typeof window !== 'undefined' && window.location?.href && window.location.protocol !== 'file:') {
+          return new URL(file, window.location.href).href;
+        }
+        return `./${file}`;
+      },
     });
   }
   return sqlPromise;
